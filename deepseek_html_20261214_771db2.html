@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="De lermont — кафе в Нальчике. Халяльная и европейская кухня.">
+    <title>De lermont</title>
+    <style>
+        :root {
+            --bg-dark: #12100e;
+            --bg-card: #1c1917;
+            --bg-accent: #2a241f;
+            --gold: #b58955;
+            --gold-hover: #d4a773;
+            --text-main: #f3ede4;
+            --text-muted: #a89f91;
+            --whatsapp: #25D366;
+            --border: rgba(181, 137, 85, 0.25);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at top, rgba(181, 137, 85, 0.08), transparent 60%);
+            overflow-x: hidden;
+        }
+
+        .hero {
+            min-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 30px 20px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(180deg, #1a1613 0%, #12100e 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scene-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            height: 320px;
+            margin-bottom: 4px;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .scene-wrap:active { cursor: grabbing; }
+
+        #coffeeCanvas { width: 100%; height: 100%; display: block; }
+
+        .drag-hint {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            opacity: 0.75;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: clamp(2.2rem, 6vw, 3.6rem);
+            font-weight: 600;
+            margin-bottom: 14px;
+            letter-spacing: 1px;
+        }
+
+        .rating-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(255,255,255,0.06);
+            padding: 8px 18px; border-radius: 50px;
+            border: 1px solid var(--border);
+            margin-bottom: 24px; font-size: 0.95rem;
+        }
+
+        .stars { color: #f5b041; letter-spacing: 2px; }
+
+        .hero-actions { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
+
+        .btn {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 15px 30px; border-radius: 12px;
+            font-size: 1rem; font-weight: 600;
+            text-decoration: none;
+            transition: background-color 0.2s, transform 0.2s;
+            cursor: pointer;
+            font-family: inherit;
+            border: none;
+        }
+
+        .btn-primary { background-color: var(--gold); color: #12100e; }
+        .btn-primary:hover { background-color: var(--gold-hover); transform: translateY(-2px); }
+
+        .btn-outline {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+        .btn-outline:hover { border-color: var(--gold); background-color: rgba(181, 137, 85, 0.15); }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 60px 20px; }
+
+        .section-title {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 2.2rem; color: var(--gold);
+            margin-bottom: 40px; text-align: center; position: relative;
+        }
+        .section-title::after {
+            content: ''; display: block; width: 60px; height: 2px;
+            background: var(--gold); margin: 12px auto 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px; margin-bottom: 50px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px; padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        .card h3 {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 1.6rem; color: var(--gold);
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding-bottom: 10px;
+        }
+
+        .info-list { list-style: none; }
+        .info-list li {
+            margin-bottom: 12px; color: var(--text-muted);
+            display: flex; gap: 10px; align-items: flex-start;
+        }
+        .info-list li strong { color: var(--text-main); font-weight: 500; }
+
+        .menu-section {
+            background: linear-gradient(135deg, var(--bg-card), var(--bg-accent));
+            border-radius: 20px; padding: 45px 30px;
+            border: 1px solid var(--border);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .menu-item {
+            display: flex; justify-content: space-between; align-items: baseline;
+            padding: 12px 0;
+            border-bottom: 1px dashed rgba(181, 137, 85, 0.25);
+        }
+        .menu-item:last-child { border-bottom: none; }
+        .menu-name { font-weight: 500; color: var(--text-main); }
+        .menu-desc { font-size: 0.85rem; color: var(--text-muted); display: block; }
+        .menu-price {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 1.3rem; color: var(--gold);
+            font-weight: 600; white-space: nowrap; margin-left: 15px;
+        }
+
+        .avg-check {
+            text-align: center; margin-top: 30px; padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted); font-size: 0.95rem;
+        }
+        .avg-check span { color: var(--gold); font-weight: 600; font-size: 1.1rem; }
+
+        .contact-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px; padding: 40px 30px;
+        }
+
+        .contact-block h3 {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 1.5rem; color: var(--gold); margin-bottom: 20px;
+        }
+
+        .contact-links { display: flex; flex-direction: column; gap: 12px; }
+
+        .contact-btn {
+            display: flex; align-items: center; gap: 12px;
+            padding: 15px 20px; border-radius: 12px;
+            text-decoration: none; font-weight: 500;
+            transition: background-color 0.2s, color 0.2s;
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .contact-phone {
+            background: rgba(181, 137, 85, 0.15);
+            color: var(--gold);
+            border: 1px solid var(--gold);
+        }
+        .contact-phone:hover { background: var(--gold); color: var(--bg-dark); }
+
+        .contact-wa {
+            background: rgba(37, 211, 102, 0.12);
+            color: #4ade80;
+            border: 1px solid rgba(37, 211, 102, 0.4);
+        }
+        .contact-wa:hover { background: var(--whatsapp); color: #000; }
+
+        .contact-copy {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+        .contact-copy:hover { border-color: var(--gold); background: rgba(181, 137, 85, 0.15); }
+
+        svg { width: 20px; height: 20px; fill: currentColor; flex-shrink: 0; }
+
+        footer {
+            text-align: center; padding: 30px 20px;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted); font-size: 0.85rem;
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--gold);
+            color: #12100e;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s, transform 0.3s;
+            z-index: 999;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 600px) {
+            .scene-wrap { height: 250px; }
+            .btn { width: 100%; justify-content: center; }
+            .card { padding: 24px 20px; }
+            .container { padding: 40px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="hero">
+        <div class="scene-wrap" id="sceneWrap" aria-label="3D стакан кофе, покрутите влево-вправо">
+            <canvas id="coffeeCanvas"></canvas>
+        </div>
+        <div class="drag-hint">покрутите стакан влево-вправо</div>
+
+        <h1>De lermont</h1>
+
+        <div class="rating-badge">
+            <span class="stars">★★★★★</span>
+            <span>5.0 (40 оценок)</span>
+        </div>
+
+        <p style="max-width: 550px; color: var(--text-muted); margin-bottom: 30px; font-size: 0.95rem;">
+            Уютное кафе в центре Нальчика. Европейская и халяльная кухня, завтраки, кофе и выпечка.
+        </p>
+
+        <div class="hero-actions">
+            <a href="tel:+79287034242" class="btn btn-primary">
+                <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                Позвонить
+            </a>
+            <a href="https://wa.me/79287034242" target="_blank" rel="noopener" class="btn btn-outline">
+                <svg viewBox="0 0 24 24"><path d="M12.031 2C6.49 2 2 6.48 2 12.01c0 1.77.46 3.49 1.33 5.01L2 22l5.11-1.33a9.99 9.99 0 004.92 1.25c5.54 0 10.03-4.48 10.03-10.01C22.06 6.48 17.57 2 12.031 2zm5.91 14.18c-.25.7-1.46 1.35-2.02 1.39-.56.04-1.11.26-3.76-.78-3.19-1.25-5.2-4.49-5.36-4.7-.16-.21-1.28-1.7-1.28-3.25 0-1.55.81-2.31 1.1-2.63.29-.32.63-.4.84-.4.21 0 .42.01.6.01.19 0 .45-.07.7.53.25.6.86 2.09.94 2.24.08.15.13.33.03.53-.1.2-.15.33-.3.51-.15.18-.31.4-.44.53-.15.15-.31.31-.13.61.18.3.8 1.32 1.72 2.14 1.18 1.05 2.17 1.38 2.47 1.53.3.15.48.13.65-.08.18-.21.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.7.8 1.99.95.29.15.48.22.55.35.07.13.07.75-.18 1.45z"/></svg>
+                WhatsApp
+            </a>
+        </div>
+    </header>
+
+    <main class="container">
+        <h2 class="section-title">О кафе</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>Режим работы</h3>
+                <ul class="info-list">
+                    <li><strong>Ежедневно:</strong> 8:00 – 23:00</li>
+                    <li><strong>Кухня:</strong> Халяльная, Европейская</li>
+                    <li><strong>Особенности:</strong> Завтраки, заказ столиков, навынос, летняя веранда</li>
+                    <li><strong>Средний чек:</strong> 1200 ₽</li>
+                    <li><strong>Услуги:</strong> Доставка еды</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>Атмосфера</h3>
+                <p style="color: var(--text-muted); margin-bottom: 15px;">
+                    «De lermont» — место, где уютные детали интерьера встречаются с современной гастрономией. Идеально для завтрака, деловой встречи или тихого вечера.
+                </p>
+                <p style="color: var(--text-muted);">
+                    Мы на 1 этаже, вход со стороны проспекта.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Парковка</h3>
+                <ul class="info-list">
+                    <li><strong>Место высадки:</strong> 1 парковочное место</li>
+                    <li><strong>Адрес:</strong> проспект Шогенцукова, 5</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="menu-section">
+            <h2 class="section-title" style="margin-bottom: 30px;">Наше меню</h2>
+            <div class="menu-grid">
+                <div>
+                    <h3 style="color: var(--gold); font-family: Georgia, serif; font-size: 1.5rem; margin-bottom: 10px;">Завтраки</h3>
+                    <div class="menu-item">
+                        <div>
+                            <span class="menu-name">Сырники с ягодным соусом</span>
+                            <span class="menu-desc">Со сметаной и свежими ягодами</span>
+                        </div>
+                        <span class="menu-price">420 ₽</span>
+                    </div>
+                    <div class="menu-item">
+                        <div>
+                            <span class="menu-name">Яичница с томатами и зеленью</span>
+                            <span class="menu-desc">Халяльная колбаса или овощи</span>
+                        </div>
+                        <span class="menu-price">380 ₽</span>
+                    </div>
+                    <div class="menu-item">
+                        <div>
+                            <span class="menu-name">Овсяная каша с бананом</span>
+                            <span class="menu-desc">На кокосовом или коровьем молоке</span>
+                        </div>
+                        <span class="menu-price">290 ₽</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 style="color: var(--gold); font-family: Georgia, serif; font-size: 1.5rem; margin-bottom: 10px;">Основное</h3>
+                    <div class="menu-item">
+                        <div>
+                            <span class="menu-name">Паста Карбонара (халяль)</span>
+                            <span class="menu-desc">С индейкой и сливочным соусом</span>
+                        </div>
+                        <span class="menu-price">650 ₽</span>
+                    </div>
+                    <div class="menu-item">
+                        <div>
+                            <span class="menu-name">Стейк из лосося</span>
+                            <span class="menu-desc">С овощами гриль и песто</span>
+                        </div>
+                        <span class="menu-price">980 ₽</span>
+                    </div>
+                    <div class="menu-item">
+                        <div>
+                            <span class="menu-name">Куриный шницель</span>
+                            <span class="menu-desc">С картофельным пюре и грибным соусом</span>
+                        </div>
+                        <span class="menu-price">590 ₽</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 style="color: var(--gold); font-family: Georgia, serif; font-size: 1.5rem; margin-bottom: 10px;">Напитки и десерты</h3>
+                    <div class="menu-item">
+                        <div>
+                            <span class="menu-name">Latte / Cappuccino</span>
+                            <span class="menu-desc">Альтернативное молоко +50 ₽</span>
+                        </div>
+                        <span class="menu-price">240 ₽</span>
+                    </div>
+                    <div class="menu-item">
+                        <div>
+                            <span class="menu-name">Чизкейк Нью-Йорк</span>
+                            <span class="menu-desc">С ягодным соусом</span>
+                        </div>
+                        <span class="menu-price">350 ₽</span>
+                    </div>
+                    <div class="menu-item">
+                        <div>
+                            <span class="menu-name">Домашний лимонад</span>
+                            <span class="menu-desc">Облепиха, мята, имбирь</span>
+                        </div>
+                        <span class="menu-price">220 ₽</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="avg-check">
+                Средний чек: <span>1200 ₽</span> • Полное меню уточняйте по телефону или в WhatsApp
+            </div>
+        </div>
+
+        <h2 class="section-title" style="margin-top: 60px;">Как нас найти</h2>
+        <div class="contact-section">
+            <div class="contact-block">
+                <h3>Контакты</h3>
+                <p style="color: var(--text-muted); margin-bottom: 20px;">
+                    Забронируйте столик или сделайте заказ навынос.
+                </p>
+                <div class="contact-links">
+                    <a href="tel:+79287034242" class="contact-btn contact-phone">
+                        <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                        +7 (928) 703-42-42
+                    </a>
+                    <a href="https://wa.me/79287034242" target="_blank" rel="noopener" class="contact-btn contact-wa">
+                        <svg viewBox="0 0 24 24"><path d="M12.031 2C6.49 2 2 6.48 2 12.01c0 1.77.46 3.49 1.33 5.01L2 22l5.11-1.33a9.99 9.99 0 004.92 1.25c5.54 0 10.03-4.48 10.03-10.01C22.06 6.48 17.57 2 12.031 2zm5.91 14.18c-.25.7-1.46 1.35-2.02 1.39-.56.04-1.11.26-3.76-.78-3.19-1.25-5.2-4.49-5.36-4.7-.16-.21-1.28-1.7-1.28-3.25 0-1.55.81-2.31 1.1-2.63.29-.32.63-.4.84-.4.21 0 .42.01.6.01.19 0 .45-.07.7.53.25.6.86 2.09.94 2.24.08.15.13.33.03.53-.1.2-.15.33-.3.51-.15.18-.31.4-.44.53-.15.15-.31.31-.13.61.18.3.8 1.32 1.72 2.14 1.18 1.05 2.17 1.38 2.47 1.53.3.15.48.13.65-.08.18-.21.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.7.8 1.99.95.29.15.48.22.55.35.07.13.07.75-.18 1.45z"/></svg>
+                        Написать в WhatsApp
+                    </a>
+                    <button type="button" id="copyPhoneBtn" class="contact-btn contact-copy">
+                        <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+                        Скопировать номер
+                    </button>
+                </div>
+            </div>
+
+            <div class="contact-block">
+                <h3>Адрес</h3>
+                <p style="color: var(--text-main); font-size: 1.1rem; margin-bottom: 10px;">
+                    проспект Шогенцукова, 5
+                </p>
+                <p style="color: var(--text-muted); margin-bottom: 20px;">
+                    360051, Нальчик, 1 этаж
+                </p>
+                <a href="https://yandex.ru/maps/?text=Нальчик, проспект Шогенцукова, 5" target="_blank" rel="noopener" class="btn btn-outline" style="width: 100%; justify-content: center;">
+                    Открыть на карте
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2026 De lermont.</p>
+        <p style="margin-top: 8px; opacity: 0.6;">Нальчик, проспект Шогенцукова, 5 • Ежедневно 8:00–23:00</p>
+    </footer>
+
+    <div class="toast" id="toast">Номер скопирован</div>
+
+    <script>
+        (function loadThree() {
+            const urls = [
+                'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+                'https://unpkg.com/three@0.128.0/build/three.min.js',
+                'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+                'three.min.js'
+            ];
+            let idx = 0;
+            function next() {
+                if (window.THREE) { initScene(); return; }
+                if (idx >= urls.length) {
+                    document.getElementById('sceneWrap').innerHTML =
+                        '<div style="color:#a89f91;font-size:0.85rem;padding:20px;text-align:center;">Не удалось загрузить Three.js</div>';
+                    return;
+                }
+                const s = document.createElement('script');
+                s.src = urls[idx++];
+                s.onload = function () { if (window.THREE) initScene(); else next(); };
+                s.onerror = next;
+                document.head.appendChild(s);
+            }
+            next();
+        })();
+
+        function initScene() {
+            const wrap = document.getElementById('sceneWrap');
+            const canvas = document.getElementById('coffeeCanvas');
+
+            let renderer;
+            try {
+                renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+            } catch (e) {
+                wrap.innerHTML = '<div style="color:#a89f91;font-size:0.85rem;padding:20px;">WebGL недоступно</div>';
+                return;
+            }
+
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            if ('outputEncoding' in renderer) renderer.outputEncoding = THREE.sRGBEncoding;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(38, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+            camera.position.set(0, 2.35, 6.6);
+            camera.lookAt(0, 1.55, 0);
+
+            scene.add(new THREE.AmbientLight(0xffe4c4, 0.5));
+
+            const keyLight = new THREE.DirectionalLight(0xffd9a8, 1.7);
+            keyLight.position.set(4.5, 7.5, 5);
+            keyLight.castShadow = true;
+            keyLight.shadow.mapSize.width = 1024;
+            keyLight.shadow.mapSize.height = 1024;
+            keyLight.shadow.bias = -0.0005;
+            scene.add(keyLight);
+
+            const fillLight = new THREE.DirectionalLight(0x9ab8ff, 0.55);
+            fillLight.position.set(-5, 3, -2);
+            scene.add(fillLight);
+
+            const rimLight = new THREE.PointLight(0xffb060, 1.5, 14);
+            rimLight.position.set(-2.5, 3.5, -3);
+            scene.add(rimLight);
+
+            const root = new THREE.Group();
+            scene.add(root);
+
+            // ===== Текстура картона (БЕЗ логотипа, чтобы не растягивался) =====
+            function makeCardboardTexture() {
+                const c = document.createElement('canvas');
+                c.width = 1024;
+                c.height = 1024;
+                const ctx = c.getContext('2d');
+
+                const grad = ctx.createLinearGradient(0, 0, 0, 1024);
+                grad.addColorStop(0, '#c99c6e');
+                grad.addColorStop(0.5, '#b98758');
+                grad.addColorStop(1, '#9e6f43');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, 1024, 1024);
+
+                for (let y = 0; y < 1024; y += 3) {
+                    ctx.fillStyle = (y % 6 === 0) ? 'rgba(80,45,20,0.06)' : 'rgba(255,235,200,0.045)';
+                    ctx.fillRect(0, y, 1024, 1.5);
+                }
+                for (let i = 0; i < 9000; i++) {
+                    const x = Math.random() * 1024;
+                    const y = Math.random() * 1024;
+                    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(60,30,10,0.06)' : 'rgba(255,240,210,0.05)';
+                    ctx.fillRect(x, y, 1.5, 1.5);
+                }
+
+                ctx.fillStyle = 'rgba(70,40,18,0.28)';
+                ctx.fillRect(0, 0, 14, 1024);
+
+                const sleeveTop = 340;
+                const sleeveBot = 690;
+                const sleeveGrad = ctx.createLinearGradient(0, sleeveTop, 0, sleeveBot);
+                sleeveGrad.addColorStop(0, '#8f6339');
+                sleeveGrad.addColorStop(0.5, '#7c532e');
+                sleeveGrad.addColorStop(1, '#684321');
+                ctx.fillStyle = sleeveGrad;
+                ctx.fillRect(0, sleeveTop, 1024, sleeveBot - sleeveTop);
+
+                ctx.fillStyle = '#d4a773';
+                ctx.fillRect(0, sleeveTop, 1024, 6);
+                ctx.fillRect(0, sleeveBot - 6, 1024, 6);
+
+                const tex = new THREE.CanvasTexture(c);
+                tex.anisotropy = 8;
+                return tex;
+            }
+
+            // ===== Текстура логотипа 1:1 (квадрат, не растягивается) =====
+            function makeLogoDecalTexture() {
+                const c = document.createElement('canvas');
+                c.width = 512;
+                c.height = 512;
+                const ctx = c.getContext('2d');
+
+                ctx.clearRect(0, 0, 512, 512);
+
+                // Круглый медальон
+                ctx.beginPath();
+                ctx.arc(256, 256, 220, 0, Math.PI * 2);
+                ctx.fillStyle = '#f4ece0';
+                ctx.fill();
+
+                ctx.lineWidth = 16;
+                ctx.strokeStyle = '#c59a64';
+                ctx.stroke();
+
+                // Внутренняя тонкая линия
+                ctx.beginPath();
+                ctx.arc(256, 256, 196, 0, Math.PI * 2);
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = 'rgba(181,137,85,0.5)';
+                ctx.stroke();
+
+                // DE
+                ctx.fillStyle = '#1b1511';
+                ctx.font = 'bold 190px Georgia, serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('DE', 195, 225);
+                ctx.fillText('L', 355, 285);
+
+                // lermont
+                ctx.fillStyle = '#8a5c2e';
+                ctx.font = 'italic 54px Georgia, serif';
+                ctx.fillText('lermont', 256, 390);
+
+                const tex = new THREE.CanvasTexture(c);
+                tex.anisotropy = 8;
+                return tex;
+            }
+
+            function makeSteamTexture() {
+                const c = document.createElement('canvas');
+                c.width = 128;
+                c.height = 128;
+                const ctx = c.getContext('2d');
+
+                const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+                g.addColorStop(0, 'rgba(255,250,242,0.55)');
+                g.addColorStop(0.35, 'rgba(255,248,238,0.28)');
+                g.addColorStop(0.7, 'rgba(255,245,232,0.08)');
+                g.addColorStop(1, 'rgba(255,245,232,0)');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, 128, 128);
+
+                ctx.globalCompositeOperation = 'lighter';
+                for (let i = 0; i < 12; i++) {
+                    const x = 40 + Math.random() * 48;
+                    const y = 40 + Math.random() * 48;
+                    const r = 16 + Math.random() * 22;
+                    const pg = ctx.createRadialGradient(x, y, 1, x, y, r);
+                    pg.addColorStop(0, 'rgba(255,252,246,0.12)');
+                    pg.addColorStop(1, 'rgba(255,252,246,0)');
+                    ctx.fillStyle = pg;
+                    ctx.fillRect(0, 0, 128, 128);
+                }
+                return new THREE.CanvasTexture(c);
+            }
+
+            // ===== Тёмная текстура зерна =====
+            function makeBeanTexture() {
+                const c = document.createElement('canvas');
+                c.width = 256;
+                c.height = 256;
+                const ctx = c.getContext('2d');
+
+                const bg = ctx.createLinearGradient(0, 0, 256, 256);
+                bg.addColorStop(0, '#3a1d0c');
+                bg.addColorStop(0.45, '#261207');
+                bg.addColorStop(1, '#120803');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, 256, 256);
+
+                // Глубокая тёмная бороздка
+                ctx.strokeStyle = 'rgba(5, 2, 0, 0.95)';
+                ctx.lineWidth = 22;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(128, 16);
+                ctx.bezierCurveTo(96, 80, 160, 176, 128, 240);
+                ctx.stroke();
+
+                // Слабый тёплый блик
+                ctx.strokeStyle = 'rgba(140, 85, 40, 0.22)';
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.moveTo(144, 20);
+                ctx.bezierCurveTo(112, 84, 176, 180, 144, 236);
+                ctx.stroke();
+
+                for (let i = 0; i < 500; i++) {
+                    const x = Math.random() * 256;
+                    const y = Math.random() * 256;
+                    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(0,0,0,0.22)' : 'rgba(90,50,20,0.1)';
+                    ctx.fillRect(x, y, 2, 2);
+                }
+
+                const tex = new THREE.CanvasTexture(c);
+                tex.anisotropy = 4;
+                return tex;
+            }
+
+            const cardboardTex = makeCardboardTexture();
+            const logoTex = makeLogoDecalTexture();
+            const steamTex = makeSteamTexture();
+            const beanTex = makeBeanTexture();
+
+            const cardboardMat = new THREE.MeshStandardMaterial({ map: cardboardTex, roughness: 0.88, metalness: 0.02 });
+            const cardboardEdgeMat = new THREE.MeshStandardMaterial({ color: 0xd2ab7e, roughness: 0.9, metalness: 0.0 });
+            const plasticWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf7f4ee, roughness: 0.16, metalness: 0.04 });
+            const plasticClearMat = new THREE.MeshStandardMaterial({ color: 0xfdfbf7, roughness: 0.1, metalness: 0.02, transparent: true, opacity: 0.52, depthWrite: false });
+            const coffeeMat = new THREE.MeshStandardMaterial({ color: 0x1f0e06, roughness: 0.25, metalness: 0.08 });
+            const cremaMat = new THREE.MeshStandardMaterial({ color: 0x7a4a25, roughness: 0.65, metalness: 0.02 });
+
+            // ===== Картонный стакан =====
+            const cupTopR = 1.08;
+            const cupBotR = 0.76;
+            const cupH = 2.25;
+            const baseY = 0.32;
+
+            const cupGeo = new THREE.CylinderGeometry(cupTopR, cupBotR, cupH, 72, 1, true);
+            const cup = new THREE.Mesh(cupGeo, cardboardMat);
+            cup.position.y = baseY + cupH / 2;
+            cup.castShadow = true;
+            cup.receiveShadow = true;
+            root.add(cup);
+
+            const innerGeo = new THREE.CylinderGeometry(cupTopR - 0.04, cupBotR - 0.04, cupH - 0.08, 72, 1, true);
+            const innerMat = new THREE.MeshStandardMaterial({ color: 0x7a5331, roughness: 0.95, side: THREE.BackSide });
+            const inner = new THREE.Mesh(innerGeo, innerMat);
+            inner.position.y = baseY + cupH / 2;
+            root.add(inner);
+
+            const bottom = new THREE.Mesh(
+                new THREE.CircleGeometry(cupBotR, 64),
+                new THREE.MeshStandardMaterial({ color: 0x6b4627, roughness: 0.95 })
+            );
+            bottom.rotation.x = -Math.PI / 2;
+            bottom.position.y = baseY;
+            root.add(bottom);
+
+            const paperRimGeo = new THREE.TorusGeometry(cupTopR - 0.01, 0.055, 16, 72);
+            const paperRim = new THREE.Mesh(paperRimGeo, cardboardEdgeMat);
+            paperRim.rotation.x = Math.PI / 2;
+            paperRim.position.y = baseY + cupH;
+            paperRim.castShadow = true;
+            root.add(paperRim);
+
+            const coffeeY = baseY + cupH - 0.42;
+            const coffeeR = cupTopR - 0.08;
+            const coffee = new THREE.Mesh(
+                new THREE.CylinderGeometry(coffeeR, coffeeR - 0.05, 0.08, 48),
+                coffeeMat
+            );
+            coffee.position.y = coffeeY;
+            root.add(coffee);
+
+            const crema = new THREE.Mesh(
+                new THREE.CylinderGeometry(coffeeR - 0.06, coffeeR - 0.06, 0.025, 48),
+                cremaMat
+            );
+            crema.position.y = coffeeY + 0.055;
+            root.add(crema);
+
+            // ===== Логотип-накладка 1:1 на передней части манжеты =====
+            // Плоский квадрат с прозрачной текстурой, смотрит наружу по оси Z
+            const logoGeo = new THREE.PlaneGeometry(0.95, 0.95);
+            const logoMat = new THREE.MeshStandardMaterial({
+                map: logoTex,
+                transparent: true,
+                roughness: 0.6,
+                metalness: 0.05,
+                depthWrite: false
+            });
+            const logoMesh = new THREE.Mesh(logoGeo, logoMat);
+            // Высота манжеты на стакане: от 0.9 до 1.55 примерно
+            logoMesh.position.set(0, baseY + cupH * 0.46, 0.95);
+            logoMesh.rotation.y = 0;
+            root.add(logoMesh);
+
+            // ===== Пластиковое горлышко/крышка =====
+            const neckY = baseY + cupH + 0.02;
+
+            const neckRing = new THREE.Mesh(
+                new THREE.TorusGeometry(cupTopR + 0.025, 0.062, 18, 72),
+                plasticWhiteMat
+            );
+            neckRing.rotation.x = Math.PI / 2;
+            neckRing.position.y = neckY + 0.03;
+            neckRing.castShadow = true;
+            root.add(neckRing);
+
+            const lidBase = new THREE.Mesh(
+                new THREE.CylinderGeometry(cupTopR + 0.05, cupTopR + 0.04, 0.13, 72),
+                plasticWhiteMat
+            );
+            lidBase.position.y = neckY + 0.11;
+            lidBase.castShadow = true;
+            root.add(lidBase);
+
+            const lidTopRim = new THREE.Mesh(
+                new THREE.TorusGeometry(cupTopR + 0.04, 0.045, 16, 72),
+                plasticWhiteMat
+            );
+            lidTopRim.rotation.x = Math.PI / 2;
+            lidTopRim.position.y = neckY + 0.18;
+            root.add(lidTopRim);
+
+            const lidDeck = new THREE.Mesh(
+                new THREE.CylinderGeometry(cupTopR - 0.08, cupTopR - 0.02, 0.06, 72),
+                plasticClearMat
+            );
+            lidDeck.position.y = neckY + 0.15;
+            root.add(lidDeck);
+
+            const dome = new THREE.Mesh(
+                new THREE.CylinderGeometry(cupTopR - 0.28, cupTopR - 0.18, 0.1, 64),
+                plasticClearMat
+            );
+            dome.position.y = neckY + 0.22;
+            root.add(dome);
+
+            const spoutGroup = new THREE.Group();
+            spoutGroup.position.set(0.38, neckY + 0.2, 0.74);
+            spoutGroup.rotation.z = -0.28;
+            spoutGroup.rotation.x = 0.18;
+
+            const spoutBase = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.13, 0.18, 0.16, 28),
+                plasticWhiteMat
+            );
+            spoutBase.castShadow = true;
+            spoutGroup.add(spoutBase);
+
+            const spoutLip = new THREE.Mesh(
+                new THREE.TorusGeometry(0.13, 0.035, 12, 28),
+                plasticWhiteMat
+            );
+            spoutLip.rotation.x = Math.PI / 2;
+            spoutLip.position.y = 0.08;
+            spoutGroup.add(spoutLip);
+
+            const sipHole = new THREE.Mesh(
+                new THREE.CircleGeometry(0.075, 24),
+                new THREE.MeshBasicMaterial({ color: 0x160d06 })
+            );
+            sipHole.rotation.x = -Math.PI / 2;
+            sipHole.position.y = 0.085;
+            spoutGroup.add(sipHole);
+            root.add(spoutGroup);
+
+            const ventHole = new THREE.Mesh(
+                new THREE.CircleGeometry(0.032, 20),
+                new THREE.MeshBasicMaterial({ color: 0x1a1008 })
+            );
+            ventHole.rotation.x = -Math.PI / 2;
+            ventHole.position.set(-0.18, neckY + 0.275, -0.25);
+            root.add(ventHole);
+
+            // ===== Пар =====
+            const steamGroup = new THREE.Group();
+            scene.add(steamGroup);
+
+            const steamParticles = [];
+            const STEAM_COUNT = 38;
+            const steamOrigin = new THREE.Vector3(0.38, neckY + 0.3, 0.74);
+
+            for (let i = 0; i < STEAM_COUNT; i++) {
+                const mat = new THREE.SpriteMaterial({
+                    map: steamTex,
+                    color: 0xfff6ea,
+                    transparent: true,
+                    opacity: 0,
+                    depthWrite: false,
+                    blending: THREE.NormalBlending
+                });
+                const sprite = new THREE.Sprite(mat);
+                const life = Math.random();
+                const scale = 0.35 + Math.random() * 0.45;
+                sprite.scale.set(scale, scale, 1);
+                sprite.userData = {
+                    life,
+                    speed: 0.14 + Math.random() * 0.14,
+                    scaleBase: 0.38 + Math.random() * 0.42,
+                    driftX: (Math.random() - 0.5) * 0.26,
+                    driftZ: (Math.random() - 0.5) * 0.24,
+                    phase: Math.random() * Math.PI * 2,
+                    swirlAmp: 0.06 + Math.random() * 0.09,
+                    rotSpeed: (Math.random() - 0.5) * 0.6,
+                    originX: steamOrigin.x + (Math.random() - 0.5) * 0.14,
+                    originZ: steamOrigin.z + (Math.random() - 0.5) * 0.14
+                };
+                steamGroup.add(sprite);
+                steamParticles.push(sprite);
+            }
+
+            // ===== Тёмные реалистичные зёрна =====
+            function createBean() {
+                const g = new THREE.Group();
+
+                const bodyGeo = new THREE.SphereGeometry(0.17, 24, 20);
+                bodyGeo.scale(0.72, 1.25, 0.85);
+                const bodyMat = new THREE.MeshStandardMaterial({
+                    map: beanTex,
+                    color: 0x2a1408,
+                    roughness: 0.42,
+                    metalness: 0.1
+                });
+                const body = new THREE.Mesh(bodyGeo, bodyMat);
+                body.castShadow = true;
+                g.add(body);
+
+                const grooveMat = new THREE.MeshStandardMaterial({ color: 0x070301, roughness: 0.95 });
+                const grooveCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(0.02, 0.18, 0.13),
+                    new THREE.Vector3(-0.03, 0.06, 0.155),
+                    new THREE.Vector3(0.03, -0.06, 0.155),
+                    new THREE.Vector3(-0.02, -0.18, 0.13)
+                ]);
+                const grooveGeo = new THREE.TubeGeometry(grooveCurve, 20, 0.022, 8, false);
+                const groove = new THREE.Mesh(grooveGeo, grooveMat);
+                g.add(groove);
+
+                const shineMat = new THREE.MeshStandardMaterial({
+                    color: 0x4a2c16,
+                    roughness: 0.35,
+                    metalness: 0.25,
+                    transparent: true,
+                    opacity: 0.28
+                });
+                const shineGeo = new THREE.SphereGeometry(0.09, 12, 12);
+                shineGeo.scale(0.6, 1.1, 0.5);
+                const shine = new THREE.Mesh(shineGeo, shineMat);
+                shine.position.set(0.06, 0.04, 0.11);
+                g.add(shine);
+
+                return g;
+            }
+
+            const beanPositions = [
+                { x: -2.0, y: 2.6, z: 0.4 },
+                { x: 2.1,  y: 2.8, z: -0.5 },
+                { x: -2.3, y: 1.5, z: -0.7 },
+                { x: 2.3,  y: 1.4, z: 0.6 },
+                { x: -1.45, y: 3.35, z: -0.2 },
+                { x: 1.6,  y: 3.55, z: 0.2 },
+                { x: 0.35, y: 3.8, z: -0.9 },
+                { x: -0.5, y: 3.7, z: 1.0 }
+            ];
+
+            const beans = [];
+            beanPositions.forEach((pos) => {
+                const bean = createBean();
+                bean.position.set(pos.x, pos.y, pos.z);
+                bean.userData = {
+                    baseY: pos.y,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 0.55 + Math.random() * 0.65
+                };
+                bean.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+                scene.add(bean);
+                beans.push(bean);
+            });
+
+            // ===== Подставка =====
+            const base = new THREE.Mesh(
+                new THREE.CylinderGeometry(1.5, 1.68, 0.09, 64),
+                new THREE.MeshStandardMaterial({ color: 0x1c1611, roughness: 0.55, metalness: 0.25 })
+            );
+            base.position.y = 0.27;
+            base.receiveShadow = true;
+            root.add(base);
+
+            const baseRim = new THREE.Mesh(
+                new THREE.TorusGeometry(1.5, 0.032, 12, 64),
+                new THREE.MeshStandardMaterial({ color: 0xb58955, metalness: 0.85, roughness: 0.25 })
+            );
+            baseRim.rotation.x = Math.PI / 2;
+            baseRim.position.y = 0.315;
+            root.add(baseRim);
+
+            const floor = new THREE.Mesh(
+                new THREE.CircleGeometry(8, 64),
+                new THREE.ShadowMaterial({ opacity: 0.35 })
+            );
+            floor.rotation.x = -Math.PI / 2;
+            floor.position.y = 0.22;
+            floor.receiveShadow = true;
+            scene.add(floor);
+
+            // ===== Вращение =====
+            let targetRotY = -0.35;
+            let currentRotY = -0.35;
+            let velocity = 0;
+            let dragging = false;
+            let lastX = 0;
+
+            function updateSize() {
+                const w = wrap.clientWidth;
+                const h = wrap.clientHeight;
+                renderer.setSize(w, h);
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+            }
+            window.addEventListener('resize', updateSize);
+            updateSize();
+
+            wrap.addEventListener('pointerdown', (e) => {
+                if (e.button !== 0 && e.pointerType === 'mouse') return;
+                dragging = true;
+                lastX = e.clientX;
+                velocity = 0;
+                wrap.setPointerCapture(e.pointerId);
+            });
+
+            wrap.addEventListener('pointermove', (e) => {
+                if (!dragging) return;
+                const dx = e.clientX - lastX;
+                lastX = e.clientX;
+                const delta = dx * 0.011;
+                targetRotY += delta;
+                velocity = delta;
+            });
+
+            function endDrag(e) {
+                if (!dragging) return;
+                dragging = false;
+                try { wrap.releasePointerCapture(e.pointerId); } catch (_) {}
+            }
+            wrap.addEventListener('pointerup', endDrag);
+            wrap.addEventListener('pointercancel', endDrag);
+
+            const clock = new THREE.Clock();
+
+            function animate() {
+                requestAnimationFrame(animate);
+                const dt = Math.min(clock.getDelta(), 0.05);
+                const t = clock.elapsedTime;
+
+                if (!dragging) {
+                    targetRotY += velocity * (dt * 60);
+                    velocity *= Math.pow(0.92, dt * 60);
+                    if (Math.abs(velocity) < 0.0002) velocity = 0;
+                }
+
+                const smooth = 1 - Math.exp(-10 * dt);
+                currentRotY += (targetRotY - currentRotY) * smooth;
+                root.rotation.y = currentRotY;
+                root.position.y = Math.sin(t * 1.1) * 0.025;
+
+                steamParticles.forEach((sp) => {
+                    const d = sp.userData;
+                    d.life += dt * d.speed;
+                    if (d.life > 1) {
+                        d.life -= 1;
+                        d.originX = steamOrigin.x + (Math.random() - 0.5) * 0.14;
+                        d.originZ = steamOrigin.z + (Math.random() - 0.5) * 0.14;
+                        d.driftX = (Math.random() - 0.5) * 0.26;
+                        d.driftZ = (Math.random() - 0.5) * 0.24;
+                        d.phase = Math.random() * Math.PI * 2;
+                    }
+                    const life = d.life;
+                    const rise = life * 2.15;
+                    const x = d.originX + d.driftX * life + Math.sin(life * 4.5 + d.phase + t * 0.35) * d.swirlAmp * (0.4 + life);
+                    const y = steamOrigin.y + rise;
+                    const z = d.originZ + d.driftZ * life + Math.cos(life * 3.8 + d.phase + t * 0.3) * d.swirlAmp * (0.4 + life);
+                    sp.position.set(x, y, z);
+                    const scale = d.scaleBase * (0.55 + life * 2.15);
+                    sp.scale.set(scale, scale, 1);
+                    sp.material.rotation += d.rotSpeed * dt;
+
+                    let opacity;
+                    if (life < 0.18) opacity = (life / 0.18) * 0.28;
+                    else if (life < 0.55) opacity = 0.28 * (1 - (life - 0.18) / 0.37 * 0.25);
+                    else opacity = 0.21 * Math.pow(1 - (life - 0.55) / 0.45, 1.6);
+                    sp.material.opacity = Math.max(0, opacity);
+                });
+
+                beans.forEach((bean) => {
+                    const d = bean.userData;
+                    bean.position.y = d.baseY + Math.sin(t * d.speed + d.phase) * 0.22;
+                    bean.position.x += Math.cos(t * d.speed * 0.5 + d.phase) * 0.001;
+                    bean.rotation.x += 0.004 * (dt * 60);
+                    bean.rotation.y += 0.006 * (dt * 60);
+                });
+
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        // Копирование номера
+        (function () {
+            const btn = document.getElementById('copyPhoneBtn');
+            const toast = document.getElementById('toast');
+            let toastTimer;
+
+            function showToast(msg) {
+                toast.textContent = msg;
+                toast.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+            }
+
+            btn.addEventListener('click', async () => {
+                const phone = '+7 (928) 703-42-42';
+                try {
+                    if (navigator.clipboard && window.isSecureContext) {
+                        await navigator.clipboard.writeText(phone);
+                    } else {
+                        const ta = document.createElement('textarea');
+                        ta.value = phone;
+                        ta.style.position = 'fixed';
+                        ta.style.opacity = '0';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(ta);
+                    }
+                    showToast('Номер скопирован ✓');
+                } catch (e) {
+                    showToast('Не удалось скопировать. Номер: +7 928 703-42-42');
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
